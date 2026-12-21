@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقويمي</title>
+<meta name="theme-color" content="#12383a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="تقويمي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&amp;display=swap" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ <div id="views">
+  <main class="view" id="month"><div class="in">
+   <header><div><h1 id="mt"></h1><p class="sub" id="mh"></p></div>
+    <button class="round" id="bell" aria-label="التنبيهات"></button><button class="round" id="gear" aria-label="الإعدادات"></button></header>
+   <div class="glass" id="cal"><div id="wd"></div><div id="grid"></div>
+    <div class="foot"><button class="round" id="mp" aria-label="الشهر اللي فات"></button><p class="scale">فاضي <i></i> زحمة</p><button class="round" id="mn" aria-label="الشهر الجاي"></button></div></div>
+   <section><h2>الجاي</h2><ul id="soon"></ul></section>
+   <section><h2>ساعات الأسبوع <span id="wt"></span></h2><div id="bars"></div></section>
+  </div></main>
+  <section class="view" id="day" style="margin:0" aria-label="اليوم"><div class="in">
+   <header><button class="round" id="back" aria-label="ارجع للشهر"></button><div><h1 id="dt"></h1><p class="sub" id="dh"></p></div>
+    <button class="round" id="dp" aria-label="اليوم اللي فات"></button><button class="round" id="dn" aria-label="اليوم الجاي"></button></header>
+   <div class="glass" id="hero"></div>
+   <div class="prog"><span id="pt"></span><div><i id="pb"></i></div><button class="pill" id="td">النهارده</button></div></div>
+   <div class="in" id="sc"><div id="tasks"></div><div id="tl"></div>
+    <p class="note">مواقيت الصلاة للقاهرة بالتقريب</p></div>
+  </section>
+ </div>
+ <nav><button id="tm"></button><button id="plus" aria-label="إضافة مهمة أو ميعاد"></button><button id="ty"></button></nav>
+</div>
+
+<dialog id="edit" aria-labelledby="et"><form id="form">
+ <div class="top"><h2 id="et"></h2><button type="button" class="round" data-close aria-label="إغلاق"></button></div>
+ <label for="title">المهمة أو الميعاد</label>
+ <input id="title" required maxlength="160" autocomplete="off" placeholder="مثال: تسليم التقرير الخميس الساعة 5">
+ <p class="hint" id="hint" aria-live="polite"></p>
+ <div class="row"><div><label for="date">اليوم</label><input id="date" type="date" required></div>
+  <div><label for="time">الساعة (اختياري)</label><input id="time" type="time"></div></div>
+ <fieldset><legend>فكّرني</legend><div class="chips" id="rem"></div><p class="hint" id="rh"></p></fieldset>
+ <fieldset><legend>النوع</legend><div class="chips" id="kind"></div></fieldset>
+ <div id="lenbox"><label for="len">المدة</label><select id="len"><option value="15">ربع ساعة</option><option value="30">نص ساعة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونص</option><option value="120">ساعتين</option><option value="180">3 ساعات</option><option value="240">4 ساعات</option></select></div>
+ <div style="margin-top:14px"><label for="note">ملاحظات</label><textarea id="note" rows="2" maxlength="2000"></textarea></div>
+ <div class="acts">
+  <button type="button" class="btn" id="ics">ضيفها لتقويم الموبايل</button>
+  <button type="button" class="btn bad" id="del">حذف</button></div>
+ <button class="btn main" id="save">حفظ</button>
+</form></dialog>
+
+<dialog id="alerts" aria-labelledby="at"><div class="top"><h2 id="at">التنبيهات</h2><button class="round" data-close aria-label="إغلاق"></button></div><div id="al"></div></dialog>
+
+<dialog id="settings" aria-labelledby="st"><div class="top"><h2 id="st">الإعدادات</h2><button class="round" data-close aria-label="إغلاق"></button></div>
+ <div class="set"><p>الشغل من غير نت</p><p class="sub" id="offs"></p><button class="btn main" id="inst" hidden>ثبّت التطبيق</button></div>
+ <div class="set"><p>إشعارات التطبيق</p><p class="sub" id="nots"></p><button class="btn" id="perm" hidden>شغّل الإشعارات</button></div>
+ <div class="set"><p>منبّه من غير نت</p><p class="sub">ضيف مهامك لتقويم الموبايل، وهو ينبّهك حتى والتطبيق مقفول. لو عدّلت مهمة بعدها، عدّلها هناك كمان.</p><button class="btn" id="icsall">ضيف كل المهام الجاية</button></div>
+ <div class="set"><p>نسخة احتياطية</p><p class="sub">بياناتك على الجهاز ده بس. احفظ نسخة كل فترة.</p><div class="row" style="margin:0"><button class="btn" id="exp">احفظ نسخة</button><button class="btn" id="imp">رجّع نسخة</button></div><input id="file" type="file" accept=".json,application/json" aria-label="ملف النسخة" hidden></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="core.js"></script><script src="prayers.js"></script><script src="parse.js"></script><script src="app.js"></script>
+</body>
+</html>

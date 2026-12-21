@@ -285,6 +285,22 @@ async function status() {
   $('nots').textContent = p === 'granted' ? 'شغالة. لو التطبيق مقفول ممكن تتأخر أو ما توصلش، فاعتمد على تقويم الموبايل للمهم.' : p === 'denied' ? 'مقفولة من إعدادات الموبايل' : p === 'none' ? 'ثبّت التطبيق على الشاشة الرئيسية الأول' : 'مقفولة';
   $('perm').hidden = p !== 'default';
 }
+// Keeps trying until the whole app is saved on the device, however often the connection drops.
+let saving = false;
+async function saveOffline() {
+  if (saving) return;
+  saving = true;
+  for (let n = 1; n <= 30; n++) {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js'), w = reg.installing || reg.waiting;
+      if (w && !reg.active) await new Promise(ok => { const c = () => { if (/activated|redundant/.test(w.state)) ok(); }; w.addEventListener('statechange', c); c(); });
+      if (reg.active) break;
+    } catch (e) { console.warn('offline save, attempt', n, e.message); }
+    await new Promise(ok => setTimeout(ok, Math.min(n * 2000, 20000)));
+  }
+  saving = false;
+  status();
+}
 async function background() {
   try { const r = await navigator.serviceWorker.ready; if (r.periodicSync) await r.periodicSync.register('reminders', { minInterval: 6 * 36e5 }); } catch {}
 }
@@ -336,6 +352,9 @@ document.addEventListener('visibilitychange', async () => { if (!document.hidden
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.date) pick(fromIso(e.data.date), true); });
   navigator.serviceWorker.addEventListener('controllerchange', status);
-  try { await navigator.serviceWorker.register('sw.js'); background(); remind(); } catch (e) { console.error(e); }
+  addEventListener('online', saveOffline);
+  background();
+  await saveOffline();
+  remind();
 })();
 }

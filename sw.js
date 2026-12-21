@@ -1,8 +1,20 @@
 importScripts('core.js');
-const CACHE = 'taqweem-v1';
+// Change this name with every release: files already saved under it are not fetched again.
+const CACHE = 'taqweem-v2';
 const FILES = ['./', 'index.html', 'style.css', 'core.js', 'prayers.js', 'parse.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const FONT = 'https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap';
 
+// Weak connections: try each file a few times, and keep what arrived for the next attempt.
+async function save(c, f) {
+  if (await c.match(f)) return;
+  for (let n = 1; ; n++) {
+    try {
+      const res = await fetch(new Request(f, { cache: 'reload' }), { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new Error(f + ' ' + res.status);
+      return await c.put(f, res);
+    } catch (e) { if (n === 4) throw e; await new Promise(ok => setTimeout(ok, n * 700)); }
+  }
+}
 // The font is a bonus: if it cannot be saved the app still installs and uses the system font.
 async function saveFont(c) {
   try {
@@ -15,7 +27,7 @@ async function saveFont(c) {
 }
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
-  await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
+  await Promise.all(FILES.map(f => save(c, f)));
   await saveFont(c);
   await self.skipWaiting();
 })()));
